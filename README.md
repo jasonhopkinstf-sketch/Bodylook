@@ -8,6 +8,10 @@ A see-through working model of the human body that runs in a web browser, on a p
 - **Blood flow:** red (oxygen-rich) and blue (oxygen-poor) blood moves from the heart to the lungs, back to the heart, out to the legs, arms, head, kidneys and gut, and back again, surging with each beat.
 - **Tap to name:** tap any part to see what it is.
 
+| Whole body | Heart and blood | Walking | Running |
+| --- | --- | --- | --- |
+| ![Whole body](docs/whole-body.jpg) | ![Heart and blood](docs/heart-and-blood.jpg) | ![Walking](docs/walking-muscles.jpg) | ![Running](docs/running-bones.jpg) |
+
 The anatomy comes from [BodyParts3D](https://lifesciencedb.jp/bp3d/) (CC BY 4.0). See [ATTRIBUTION.md](ATTRIBUTION.md). The movement, heartbeat, breathing and blood flow are simplified models for showing how things work, not a medical simulation.
 
 ## Run it
