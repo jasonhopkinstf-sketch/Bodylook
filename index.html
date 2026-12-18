@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bodylook</title>
+  <meta name="description" content="A see-through working model of the human body: layers, movement, heartbeat, breathing and blood flow." />
+</head>
+<body class="panel-open">
+  <canvas id="view"></canvas>
+  <header>
+    <h1>Bodylook</h1>
+    <div class="vitals">
+      <div><span class="dot red"></span><b id="hr">66</b> bpm</div>
+      <div><span class="dot blue"></span><b id="br">12</b> breaths/min</div>
+      <canvas id="trace" width="160" height="44"></canvas>
+    </div>
+    <button id="panelToggle" aria-label="Show or hide layers">Layers</button>
+  </header>
+  <aside id="panel">
+    <h2>Show</h2>
+    <div id="presets" class="chips"></div>
+    <h2>Layers</h2>
+    <div id="layers"></div>
+    <h2>Camera</h2>
+    <div id="views" class="chips"></div>
+    <p class="credit">Anatomy: <a href="https://lifesciencedb.jp/bp3d/" target="_blank" rel="noopener">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Movement, heartbeat, breathing and blood flow are simplified.</p>
+  </aside>
+  <footer>
+    <div id="motion" class="chips"></div>
+    <label class="speed">Speed <input id="speed" type="range" min="0.1" max="1" step="0.05" value="1" /> <span id="speedVal">1.00×</span></label>
+  </footer>
+  <div id="info"></div>
+  <div id="loading"><div class="box"><p>Loading the body</p><div class="track"><div id="bar"></div></div></div></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
