@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadBody, makeMaterial, setLayerMode, animUniforms, LAYER_INFO, setGroups } from './model.js';
 import { Motion, MODES, heartPulse, groupLevels } from './motion.js';
 import { infoFor } from './info.js';
+import { closeupFor, openCloseup } from './closeup.js';
 import { BloodFlow, makeDrawnVessels } from './blood.js';
 import './style.css';
 
@@ -139,7 +140,10 @@ function buildUI() {
 
 // tap a part to see its name
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-$('#info').addEventListener('click', (e) => { if (e.target.closest('.close')) { $('#info').classList.remove('show'); animUniforms.uSel.value = -1; } });
+$('#info').addEventListener('click', (e) => {
+  if (e.target.closest('.close')) { $('#info').classList.remove('show'); animUniforms.uSel.value = -1; }
+  const z = e.target.closest('.cells'); if (z) openCloseup(z.dataset.zoom, $('#zoom'));
+});
 let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY, performance.now()]; });
 canvas.addEventListener('pointerup', (e) => {
@@ -164,7 +168,7 @@ canvas.addEventListener('pointerup', (e) => {
     const gi = hit.object.geometry.attributes.grp.array[hit.face.a];
     if (gi > 0) { const lv = groupLevels(state.motion.mode, state.motion.exPhase)[gi - 1] ?? [0, 0]; now = `<p class="now">${lv[1] > lv[0] ? 'Stretching' : 'Working'} in this ${M.label.toLowerCase()}: ${M.groups[gi - 1].name.replace(/ \(.*\)$/, '').toLowerCase()}.</p>`; }
   }
-  $('#info').innerHTML = `<b>${name[0].toUpperCase() + name.slice(1)}</b><small>${LAYER_INFO[layer]?.label ?? layer}</small>${about ? `<p>${about}</p>` : ''}${now}<button class="close" aria-label="Close">×</button>`;
+  $('#info').innerHTML = `<b>${name[0].toUpperCase() + name.slice(1)}</b><small>${LAYER_INFO[layer]?.label ?? layer}</small>${about ? `<p>${about}</p>` : ''}${now}${closeupFor(name) ? `<button class="cells" data-zoom="${closeupFor(name)}">See it up close</button>` : ''}<button class="close" aria-label="Close">×</button>`;
   $('#info').classList.add('show');
 });
 
@@ -251,6 +255,7 @@ async function start() {
   if (params.get('view')) goView(params.get('view'), true); else if (MODES[move].ex) goView('side', true); else goView(PRESETS[params.get('preset') ?? 'whole'].view, true);
   if (params.get('move')) { for (const k of Object.keys(state.motion.blend)) state.motion.blend[k] = k === move ? 1 : 0; state.motion.heartRate = MODES[move].heart; state.motion.breathRate = MODES[move].breath; }
   if (params.get('t')) { state.motion.phase = +params.get('t'); state.motion.exPhase = +params.get('t'); }
+  if (params.get('zoom')) openCloseup(params.get('zoom'), $('#zoom'));
   if (params.get('hp')) state.motion.heartPhase = +params.get('hp');
   if (params.get('bp')) state.motion.breathPhase = +params.get('bp');
   $('#loading').classList.add('done');

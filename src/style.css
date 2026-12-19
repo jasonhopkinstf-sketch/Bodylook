@@ -79,3 +79,13 @@ footer .chips button.ex { border-color: rgba(255,160,80,0.35); }
   #panel { bottom: 124px; }
   #info { bottom: 124px; }
 }
+
+#info .cells { margin-top: 8px; border-color: var(--accent); color: var(--accent); }
+#zoom { position: fixed; inset: 0; background: rgba(5, 7, 12, 0.7); display: none; place-items: center; z-index: 20; backdrop-filter: blur(4px); }
+#zoom.show { display: grid; }
+#zoom .zbox { position: relative; width: min(680px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; background: #151924; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+#zoom h3 { margin: 0 30px 8px 0; font-size: 16px; }
+#zoom canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
+#zoom p { font-size: 14px; color: #c9d1de; margin: 10px 0 4px; }
+#zoom small { color: var(--muted); }
+#zoom .close { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 22px; color: var(--muted); }

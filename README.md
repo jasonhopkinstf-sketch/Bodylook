@@ -8,6 +8,7 @@ A see-through working model of the human body that runs in a web browser, on a p
 - **Muscle fibres:** each muscle shows fine grooves that follow the way its fibres run.
 - **Heart and lungs:** the heart squeezes (top chambers, then bottom chambers) and the lungs, diaphragm and chest wall move with each breath. Heart rate and breathing rate rise when it walks or runs, and settle again when it stops.
 - **Blood flow:** red (oxygen-rich) and blue (oxygen-poor) blood moves from the heart to the lungs, back to the heart, out to the legs, arms, head, kidneys and gut, and back again, surging with each beat.
+- **Up close:** tapping the lungs, a muscle, the small intestine or the brain offers an animated drawing of what happens inside: oxygen crossing an air sac, muscle filaments sliding, food taken in by a villus, a signal crossing a synapse.
 - **Tap to learn:** tap any part to see its name and a short note on what it does, and whether it is working or stretching in the current exercise.
 
 | Whole body | Heart and blood | Walking | Running |
