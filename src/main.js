@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { loadBody, makeMaterial, setLayerMode, animUniforms, LAYER_INFO } from './model.js';
-import { Motion, MODES, heartPulse } from './motion.js';
+import { loadBody, makeMaterial, setLayerMode, animUniforms, LAYER_INFO, setGroups } from './model.js';
+import { Motion, MODES, heartPulse, groupLevels } from './motion.js';
+import { infoFor } from './info.js';
+import { closeupFor, openCloseup } from './closeup.js';
 import { BloodFlow, makeDrawnVessels } from './blood.js';
 import './style.css';
 
@@ -89,6 +91,19 @@ function setMode(layer, mode) {
   for (const t of state.drawn ?? []) t.visible = state.modes.vessels !== 'off' && state.modes.muscles !== 'on';
   document.querySelectorAll(`[data-layer="${layer}"] button`).forEach((b) => b.classList.toggle('sel', b.dataset.mode === mode));
 }
+// an exercise lights its working muscles orange and its stretching muscles blue, and shows the muscle layer
+function setMove(move) {
+  const was = state.motion.mode;
+  state.motion.setMode(move);
+  document.querySelectorAll('#motion button').forEach((x) => x.classList.toggle('sel', x.dataset.move === move));
+  const M = MODES[move];
+  setGroups(state.meshes.muscles[0].geometry, state.manifest.parts, M.groups ?? []);
+  animUniforms.uDim.value = M.ex ? 1 : 0;
+  $('#excap').innerHTML = M.ex ? `<b>${M.label}</b> ${M.caption.replace(/^[^:]*: /, '')}<div class="key"><span class="sw o"></span>working <span class="sw b"></span>stretching</div>` : '';
+  $('#excap').classList.toggle('show', !!M.ex);
+  if (M.ex && !MODES[was].ex && state.modes.muscles !== 'on') applyPreset('muscles');
+  if (M.ex && !MODES[was].ex) goView('side');
+}
 function setBlood(on) {
   state.bloodOn = on;
   if (state.blood) state.blood.points.visible = on;
@@ -115,12 +130,8 @@ function buildUI() {
     if (b.id === 'bloodToggle') return setBlood(!state.bloodOn);
     const row = b.closest('[data-layer]'); if (row) setMode(row.dataset.layer, b.dataset.mode);
   };
-  $('#motion').innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-move="${k}">${m.label}</button>`).join('');
-  $('#motion').onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    state.motion.setMode(b.dataset.move);
-    document.querySelectorAll('#motion button').forEach((x) => x.classList.toggle('sel', x === b));
-  };
+  $('#motion').innerHTML = Object.entries(MODES).map(([k, m]) => `<button data-move="${k}"${m.ex ? ' class="ex"' : ''}>${m.label}</button>`).join('');
+  $('#motion').onclick = (e) => { const b = e.target.closest('button'); if (b) setMove(b.dataset.move); };
   $('#views').innerHTML = ['front', 'side', 'back', 'chest', 'head'].map((v) => `<button data-view="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('');
   $('#views').onclick = (e) => { const b = e.target.closest('button'); if (b) goView(b.dataset.view); };
   $('#speed').oninput = (e) => { state.motion.slow = +e.target.value; $('#speedVal').textContent = (+e.target.value).toFixed(2) + '×'; };
@@ -129,6 +140,10 @@ function buildUI() {
 
 // tap a part to see its name
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+$('#info').addEventListener('click', (e) => {
+  if (e.target.closest('.close')) { $('#info').classList.remove('show'); animUniforms.uSel.value = -1; }
+  const z = e.target.closest('.cells'); if (z) openCloseup(z.dataset.zoom, $('#zoom'));
+});
 let downAt = null;
 canvas.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY, performance.now()]; });
 canvas.addEventListener('pointerup', (e) => {
@@ -142,10 +157,18 @@ canvas.addEventListener('pointerup', (e) => {
   const pick = (mode) => Object.entries(state.meshes).filter(([l]) => state.modes[l] === mode).flatMap(([, ms]) => ms.filter((m) => m.geometry.userData.part));
   let hit = ray.intersectObjects(pick('on'), false)[0] ?? ray.intersectObjects(pick('ghost'), false)[0];
   if (!hit) { animUniforms.uSel.value = -1; $('#info').classList.remove('show'); return; }
+  if (!hit.object.geometry.userData.part) return;
   const g = hit.object.geometry, id = g.userData.part[hit.face.a];
   const [name, layer] = state.manifest.parts[id];
   animUniforms.uSel.value = id;
-  $('#info').innerHTML = `<b>${name[0].toUpperCase() + name.slice(1)}</b><small>${LAYER_INFO[layer]?.label ?? layer}</small>`;
+  const about = infoFor(name);
+  let now = '';
+  const M = MODES[state.motion.mode];
+  if (M.ex && layer === 'muscles') {
+    const gi = hit.object.geometry.attributes.grp.array[hit.face.a];
+    if (gi > 0) { const lv = groupLevels(state.motion.mode, state.motion.exPhase)[gi - 1] ?? [0, 0]; now = `<p class="now">${lv[1] > lv[0] ? 'Stretching' : 'Working'} in this ${M.label.toLowerCase()}: ${M.groups[gi - 1].name.replace(/ \(.*\)$/, '').toLowerCase()}.</p>`; }
+  }
+  $('#info').innerHTML = `<b>${name[0].toUpperCase() + name.slice(1)}</b><small>${LAYER_INFO[layer]?.label ?? layer}</small>${about ? `<p>${about}</p>` : ''}${now}${closeupFor(name) ? `<button class="cells" data-zoom="${closeupFor(name)}">See it up close</button>` : ''}<button class="close" aria-label="Close">×</button>`;
   $('#info').classList.add('show');
 });
 
@@ -224,12 +247,15 @@ async function start() {
 
   const params = new URLSearchParams(location.search);
   applyPreset(params.get('preset') ?? 'whole');
-  goView(params.get('view') ?? PRESETS[params.get('preset') ?? 'whole'].view, true);
   for (const kv of (params.get('L') ?? '').split(',').filter(Boolean)) { const [l, md] = kv.split('.'); if (LAYER_INFO[l]) setMode(l, md); }
   const move = params.get('move') ?? 'stand';
-  document.querySelector(`#motion [data-move="${move}"]`).click();
-  if (params.get('move')) { state.motion.blend = { stand: 0, walk: 0, run: 0, [move]: 1 }; state.motion.heartRate = MODES[move].heart; state.motion.breathRate = MODES[move].breath; }
-  if (params.get('t')) state.motion.phase = +params.get('t');
+  setMove(move);
+  if (params.get('preset')) applyPreset(params.get('preset'));
+  for (const kv of (params.get('L') ?? '').split(',').filter(Boolean)) { const [l, md] = kv.split('.'); if (LAYER_INFO[l]) setMode(l, md); }
+  if (params.get('view')) goView(params.get('view'), true); else if (MODES[move].ex) goView('side', true); else goView(PRESETS[params.get('preset') ?? 'whole'].view, true);
+  if (params.get('move')) { for (const k of Object.keys(state.motion.blend)) state.motion.blend[k] = k === move ? 1 : 0; state.motion.heartRate = MODES[move].heart; state.motion.breathRate = MODES[move].breath; }
+  if (params.get('t')) { state.motion.phase = +params.get('t'); state.motion.exPhase = +params.get('t'); }
+  if (params.get('zoom')) openCloseup(params.get('zoom'), $('#zoom'));
   if (params.get('hp')) state.motion.heartPhase = +params.get('hp');
   if (params.get('bp')) state.motion.breathPhase = +params.get('bp');
   $('#loading').classList.add('done');
@@ -254,6 +280,10 @@ function frame() {
     animUniforms.uBeatA.value = hb.atria; animUniforms.uBeatV.value = hb.ventricles;
     animUniforms.uBreath.value = breathe;
     animUniforms.uTime.value += dt;
+    const lv = groupLevels(m.mode, m.exPhase ?? 0);
+    const ex = MODES[m.mode].ex ? m.blend[m.mode] : 0;
+    for (let i = 0; i < 7; i++) animUniforms.uGrp.value[i + 1].set((lv[i]?.[0] ?? 0) * ex, (lv[i]?.[1] ?? 0) * ex);
+    animUniforms.uDim.value = ex;
     if (state.bloodOn) state.blood.update(window.__shot ? 0.016 : dt * m.slow, m.heartRate, hb.ventricles);
     floorOff = (floorOff + dt * m.slow * m.groundSpeed) % 1000;
     floorMat.uniforms.uOff.value = floorOff;

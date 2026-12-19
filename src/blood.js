@@ -10,10 +10,10 @@ function skinPoint(bones, rest, pt, w, out) {
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
 
-const RED = new THREE.Color(0xff2a2a), BLUE = new THREE.Color(0x4a6dff);
+const RED = new THREE.Color(0xff3b30), BLUE = new THREE.Color(0x5b7cff);
 
 export class BloodFlow {
-  constructor(manifest, boneList, total = 1600) {
+  constructor(manifest, boneList, total = 4200) {
     this.bones = boneList;
     this.rest = manifest.bones.map((b) => b.pos);
     this.routes = manifest.routes.map((r) => {
@@ -25,7 +25,7 @@ export class BloodFlow {
     this.parts = [];
     for (const [ri, r] of this.routes.entries()) {
       const n = Math.round(total * r.share / shareSum);
-      for (let i = 0; i < n; i++) this.parts.push({ r: ri, s: (i / n) * r.total, jitter: new THREE.Vector3((Math.random() - 0.5) * 0.006, (Math.random() - 0.5) * 0.006, (Math.random() - 0.5) * 0.006) });
+      for (let i = 0; i < n; i++) this.parts.push({ r: ri, s: (i / n) * r.total, jitter: new THREE.Vector3((Math.random() - 0.5) * 0.007, (Math.random() - 0.5) * 0.007, (Math.random() - 0.5) * 0.007) });
     }
     const N = this.parts.length;
     const g = new THREE.BufferGeometry();
@@ -33,15 +33,15 @@ export class BloodFlow {
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 3).setUsage(THREE.DynamicDrawUsage));
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uSize: { value: 0.009 }, uScale: { value: 700 } },
+      uniforms: { uSize: { value: 0.0042 }, uScale: { value: 700 } },
       vertexShader: /* glsl */ `
         attribute vec3 color; varying vec3 vColor; uniform float uSize, uScale;
         void main() { vColor = color; vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          gl_PointSize = uSize * uScale / -mv.z; gl_Position = projectionMatrix * mv; }`,
+          gl_PointSize = max(1.5, uSize * uScale / -mv.z); gl_Position = projectionMatrix * mv; }`,
       fragmentShader: /* glsl */ `
         varying vec3 vColor;
         void main() { vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard;
-          float core = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vColor * (0.75 + 0.5 * core), smoothstep(0.5, 0.25, r)); }`,
+          float core = smoothstep(0.5, 0.0, r); gl_FragColor = vec4(vColor * (0.8 + 0.4 * core), 0.85 * smoothstep(0.5, 0.2, r)); }`,
       transparent: true, depthWrite: false, depthTest: false,
     });
     this.points = new THREE.Points(g, mat);

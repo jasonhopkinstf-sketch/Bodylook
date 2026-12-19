@@ -56,3 +56,36 @@ footer .chips button { padding: 9px 18px; font-size: 15px; }
   .speed span { font-size: 13px; width: 2.8em; }
   .speed input { width: 64px; }
 }
+
+#info p { margin: 6px 0 0; font-size: 13px; color: #c9d1de; }
+#info p.now { color: #ffb070; }
+#info { pointer-events: auto; padding-right: 30px; }
+#info:not(.show) { pointer-events: none; }
+#info .close { position: absolute; top: 4px; right: 4px; padding: 2px 8px; border: 0; background: none; font-size: 18px; color: var(--muted); }
+#excap { position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); max-width: min(560px, calc(100% - 24px)); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font-size: 13px; color: #c9d1de; display: none; backdrop-filter: blur(8px); }
+#excap.show { display: block; }
+#excap b { color: var(--text); margin-right: 4px; }
+#excap .key { margin-top: 4px; color: var(--muted); font-size: 12px; }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 8px; vertical-align: -1px; }
+.sw.o { background: #ff7a1a; margin-left: 0; } .sw.b { background: #2f8cff; }
+footer .chips { max-width: calc(100% - 230px); overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+footer .chips button { white-space: nowrap; flex: none; }
+footer .chips button.ex { border-color: rgba(255,160,80,0.35); }
+@media (max-width: 760px) {
+  footer { flex-direction: column; align-items: stretch; }
+  footer .chips { max-width: 100%; }
+  .speed { align-self: flex-end; }
+  #excap { bottom: 128px; }
+  #panel { bottom: 124px; }
+  #info { bottom: 124px; }
+}
+
+#info .cells { margin-top: 8px; border-color: var(--accent); color: var(--accent); }
+#zoom { position: fixed; inset: 0; background: rgba(5, 7, 12, 0.7); display: none; place-items: center; z-index: 20; backdrop-filter: blur(4px); }
+#zoom.show { display: grid; }
+#zoom .zbox { position: relative; width: min(680px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: auto; background: #151924; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+#zoom h3 { margin: 0 30px 8px 0; font-size: 16px; }
+#zoom canvas { width: 100%; height: auto; border-radius: 10px; display: block; }
+#zoom p { font-size: 14px; color: #c9d1de; margin: 10px 0 4px; }
+#zoom small { color: var(--muted); }
+#zoom .close { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 22px; color: var(--muted); }

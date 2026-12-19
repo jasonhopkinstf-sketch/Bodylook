@@ -1,6 +1,6 @@
 {
   "name": "bodylook",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "A see-through working model of the human body you can peel back layer by layer, with movement, heartbeat, breathing and blood flow.",
   "scripts": {
     "dev": "vite",
