@@ -1,6 +1,6 @@
 # Bodylook
 
-A see-through working model of the human body that runs in a web browser, on a phone or a computer.
+A see-through working model of the human body that runs in a web browser, on a phone or a computer: https://jasonhopkinstf-sketch.github.io/Bodylook/
 
 - **Layers:** skin, muscles, skeleton, organs, heart, lungs, blood vessels and brain. Each one can be on, see-through or off, and there are one-tap views for muscles, bones, organs, heart and blood, heart and lungs, and the brain.
 - **Movement:** the body stands, walks or runs in place, and every layer moves with it. A speed slider slows it down.
