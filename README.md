@@ -4,9 +4,11 @@ A see-through working model of the human body that runs in a web browser, on a p
 
 - **Layers:** skin, muscles, skeleton, organs, heart, lungs, blood vessels and brain. Each one can be on, see-through or off, and there are one-tap views for muscles, bones, organs, heart and blood, heart and lungs, and the brain.
 - **Movement:** the body stands, walks or runs in place, and every layer moves with it. A speed slider slows it down.
+- **Exercises and stretches:** squat, calf raise and arm curl light up the working muscles in orange; thigh stretch, toe touch and side stretch show the stretching muscles in blue.
+- **Muscle fibres:** each muscle shows fine grooves that follow the way its fibres run.
 - **Heart and lungs:** the heart squeezes (top chambers, then bottom chambers) and the lungs, diaphragm and chest wall move with each breath. Heart rate and breathing rate rise when it walks or runs, and settle again when it stops.
 - **Blood flow:** red (oxygen-rich) and blue (oxygen-poor) blood moves from the heart to the lungs, back to the heart, out to the legs, arms, head, kidneys and gut, and back again, surging with each beat.
-- **Tap to name:** tap any part to see what it is.
+- **Tap to learn:** tap any part to see its name and a short note on what it does, and whether it is working or stretching in the current exercise.
 
 | Whole body | Heart and blood | Walking | Running |
 | --- | --- | --- | --- |
@@ -23,7 +25,7 @@ npm run dev
 
 Then open the address it prints. `npm run build` makes a static site in `dist/`.
 
-Links can open a set view, for example `?preset=circulation`, `?preset=muscles&move=walk&view=side`. Presets: `whole`, `muscles`, `bones`, `organs`, `circulation`, `breathing`, `brain`. Views: `front`, `side`, `back`, `torso`, `chest`, `head`. Moves: `stand`, `walk`, `run`.
+Links can open a set view, for example `?preset=circulation`, `?preset=muscles&move=walk&view=side`. Presets: `whole`, `muscles`, `bones`, `organs`, `circulation`, `breathing`, `brain`. Views: `front`, `side`, `back`, `torso`, `chest`, `head`. Moves: `stand`, `walk`, `run`, `squat`, `calfraise`, `curl`, `quadstretch`, `hamstretch`, `sidestretch`.
 
 ## Rebuild the model
 
